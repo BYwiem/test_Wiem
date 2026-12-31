@@ -4,14 +4,12 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 # Work inside the /app folder
 WORKDIR /app
-# Copy the dependency list first, so Docker can cache the download
+# Copy the dependency list
 COPY pom.xml ./
-# Download the dependencies
-RUN mvn -B dependency:go-offline
 # Copy the code
 COPY src ./src
-# Package the app into a .jar, skipping tests
-RUN mvn -B package -DskipTests
+# Package the app into a .jar, skipping tests; downloads are kept in a cache for next time
+RUN --mount=type=cache,target=/root/.m2 mvn -B package -DskipTests
 
 # --- Stage 2: run the jar ---
 
